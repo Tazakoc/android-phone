@@ -898,7 +898,8 @@ int lib_item_watched(const Item *it) {
   cJSON *l = lib_get(it->id); int on = 0, slot = -1;
   if (l || tw_on()) { if (series) { slot = meta_slot("series", it->id); on = lib_series_watched(l, js_arr(slot >= 0 ? metaMem[slot].meta : NULL, "videos")); /* (not in the library: Trakt's marks alone) */
       if (slot < 0) { const cJSON *st = l ? js_obj(l, "state") : NULL; /* its episodes not in memory (a card on Home, the show never opened): they are fetched for it, its last answer kept meanwhile */
-        if (st && (js_str(st, "watched", "")[0] || js_arr(st, "watchedEpisodes"))) { double t = (double)time(NULL); if (!w->asked || t - w->asked > 120) { w->asked = t; sb_meta("series", it->id, wm_meta, NULL); } if (w->known) on = w->on; } }
+        if (st && (js_str(st, "watched", "")[0] || js_arr(st, "watchedEpisodes"))) { double t = (double)time(NULL); if (!w->asked || t - w->asked > 120) { w->asked = t; sb_meta("series", it->id, wm_meta, NULL); } if (w->known) on = w->on; }
+        if (!w->known && !on && l && cJSON_GetObjectItemCaseSensitive(store_node("libDone"), it->id)) on = 1; } /* before the first fetch lands: the Library's saved answer (lib.c, "libDone") */
       else w->known = 1; }
     else on = l ? lib_movie_watched(l) : tw_movie(it->id); }
   copy_str(w->id, sizeof w->id, it->id); w->series = (unsigned char)series; w->on = (unsigned char)on; w->lv = lv; w->mv = metaVer; w->mn = mn; w->slot = slot;
